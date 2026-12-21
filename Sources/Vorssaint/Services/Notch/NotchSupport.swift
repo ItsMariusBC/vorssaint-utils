@@ -3014,6 +3014,20 @@ struct NotchGeometry: Equatable {
                width: size.width, height: size.height)
     }
 
+    /// With the window hidden, only the native pill is a hover target.
+    /// The wider activity wings and the gap above it are still menu bar.
+    func containsHiddenHover(_ point: CGPoint) -> Bool {
+        guard hasPillCamera, let rest = systemIslandRest, let gap = floatingGap else {
+            return contains(point, in: collapsed)
+        }
+        let bounds = frame(for: rest).offsetBy(dx: systemIslandShift, dy: 0)
+        let body = NotchLayout.capsuleBody(in: bounds, gap: gap, rest: rest)
+        let radius = body.height / 2
+        let dx = max(0, abs(point.x - body.midX) - (body.width / 2 - radius))
+        let dy = point.y - body.midY
+        return dx * dx + dy * dy <= radius * radius
+    }
+
     func contains(_ point: CGPoint, in size: CGSize) -> Bool {
         let frame = self.frame(for: size)
         // Match the flipped native view: the top edge belongs to the island.

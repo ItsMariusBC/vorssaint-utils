@@ -1347,6 +1347,16 @@ enum NotchTests {
         // follows it and keeps its left edge where it was.
         var recording = pill
         recording.systemIslandShowsMicrophone = true
+        let center = CGPoint(x: screen.midX, y: screen.maxY - 23)
+        let right = CGPoint(x: center.x + 58, y: center.y)
+        suite.expect(pill.containsHiddenHover(center)
+                     && !pill.containsHiddenHover(CGPoint(x: center.x, y: screen.maxY - 3))
+                     && !pill.containsHiddenHover(CGPoint(x: center.x + 51, y: screen.maxY - 8))
+                     && !pill.containsHiddenHover(right),
+                     "hidden hover follows the pill, excluding its top gap, rounded corners and empty wings")
+        suite.expect(recording.containsHiddenHover(right)
+                     && !recording.containsHiddenHover(CGPoint(x: center.x - 58, y: center.y)),
+                     "the microphone indicator extends hidden hover only to the right")
         let recordingSize = recording.restingSize(showsContent: false)
         let recordingBody = NotchLayout.capsuleBody(in: CGRect(origin: .zero, size: recordingSize),
                                                     gap: recording.floatingGap ?? 0)
