@@ -479,18 +479,14 @@ enum NotchLayout {
                       width: width - side * 2, height: height - inset * 2)
     }
 
-    /// The surface a capsule was drawn for, from the bounds it was drawn in,
-    /// so a resize starts from the size on screen. A pill camera's insets
-    /// depend on that size, so they are settled in a few passes.
+    /// The canvas draws each surface at y = 0 and only shifts it horizontally.
+    /// A pill camera's inset varies with height, but the top and bottom insets
+    /// stay equal. Read the bottom inset from the top of the drawn bounds,
+    /// even when the capsule has collapsed to a line.
     static func capsuleSurface(ofBody body: CGRect, gap: CGFloat, rest: CGSize? = nil) -> CGSize {
-        var bottom = max(0, gap)
-        var surface = CGSize.zero
-        for _ in 0..<(rest == nil ? 1 : 4) {
-            let height = body.height > 0 ? body.maxY + bottom : body.minY * 2
-            surface = CGSize(width: body.width + shoulder(height: height) * 2, height: max(0, height))
-            bottom = capsuleInset(gap: gap, rest: rest, size: surface)
-        }
-        return surface
+        let bottom = rest == nil && body.height > 0 ? max(0, gap) : body.minY
+        let height = max(0, body.maxY + bottom)
+        return CGSize(width: body.width + shoulder(height: height) * 2, height: height)
     }
 
     /// The capsule outline. Every size, down to a line, has the same elements,

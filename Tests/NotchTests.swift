@@ -1371,6 +1371,21 @@ enum NotchTests {
         suite.expect(scaled.hasPillCamera && abs(scaledBody.height - 33 * 34 / 40) < 0.01
                      && abs(scaledBody.width - 109 * 34 / 40) < 1,
                      "a smaller housing at another resolution scales the capsule with it")
+        // A resize can start from the outline on screen partway through a hover.
+        for geometry in [pill, recording, scaled] {
+            guard let rest = geometry.systemIslandRest, let gap = geometry.floatingGap else {
+                suite.expect(false, "a pill camera has a resting capsule to take")
+                continue
+            }
+            let hover = NotchHoverEmphasis.size(from: geometry.collapsed, geometry: geometry)
+            for height: CGFloat in [0, gap, rest.height + 2.5, hover.height, rest.height + 9.5] {
+                let rect = CGRect(x: geometry.systemIslandShift, y: 0, width: hover.width, height: height)
+                let drawn = NotchLayout.capsulePath(in: rect, gap: gap, rest: rest).boundingBoxOfPath
+                let back = NotchLayout.capsuleSurface(ofBody: drawn, gap: gap, rest: rest)
+                suite.expect(abs(back.width - rect.width) < 0.001 && abs(back.height - height) < 0.001,
+                             "a pill camera's outline recovers its surface \(rect.size), got \(back)")
+            }
+        }
         let widened = NotchGeometry(screen: screen, safeAreaTop: 40, cameraWidth: 59, layout: .spacious, menuBarHeight: 45,
                                     cameraFit: NotchCameraFit(width: 4, height: 0))
         suite.expect(widened.restingSize(showsContent: false).width > pill.restingSize(showsContent: false).width,
